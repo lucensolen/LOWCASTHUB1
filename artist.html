@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LOWCAST // Artist Transmission</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/lowcast-favicon.svg" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="artist-body">
+  <div class="bg-noise"></div>
+
+  <main class="artist-main">
+    <section class="artist-panel">
+      <header class="artist-header">
+        <div class="artist-mark">
+          <img src="assets/img/lowcast-core-symbol.svg" alt="LOWCAST symbol" />
+        </div>
+        <div class="artist-headings">
+          <div class="section-label">TRANSMISSION GATE</div>
+          <h1>Artist Transmission 001</h1>
+          <p>Send one clean signal. We&apos;ll hear it properly.</p>
+        </div>
+      </header>
+
+      <form class="artist-form" id="artistForm">
+        <div class="field">
+          <label>Artist / Crew name</label>
+          <input type="text" name="callsign" required />
+        </div>
+        <div class="field field-row">
+          <div>
+            <label>Best contact (email)</label>
+            <input type="email" name="email" required />
+          </div>
+          <div>
+            <label>Backup contact (phone / handle)</label>
+            <input type="text" name="phone" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Link to one set or mix</label>
+          <input type="url" name="mix" placeholder="SoundCloud / Mixcloud / Drive link" required />
+        </div>
+        <div class="field">
+          <label>Note (context, style, crew, rig, anything we should know)</label>
+          <textarea name="note" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary wide">SEND TRANSMISSION</button>
+
+        <div class="artist-status" id="artistStatus" aria-live="polite"></div>
+      </form>
+
+      <footer class="artist-foot">
+        <p>We listen to transmissions on speakers, not laptop volume. If it&apos;s right for LOWCAST 001, we&apos;ll be in touch.</p>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+  const ARTIST_API = "https://script.google.com/macros/s/AKfycbzKRWhjDbd5SbQ_2l8flri__AUZ1SkC8IW-sIqBBEjzu9rTd_NLGInFx7XXgxB6YRX2ig/exec";
+
+  const form = document.getElementById('artistForm');
+  const statusEl = document.getElementById('artistStatus');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    statusEl.textContent = "Transmitting...";
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    fetch(ARTIST_API, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: data.email || "",
+        phone: data.phone || "",
+        callsign: data.callsign || "",
+        gate: "ArtistCallout",
+        mix: data.mix || "",
+        note: data.note || ""
+      })
+    }).then(() => {
+      statusEl.textContent = "Signal received. We&apos;ll listen properly.";
+      form.reset();
+    }).catch(() => {
+      statusEl.textContent = "Couldn&apos;t reach the line. Try again in a minute.";
+    });
+  });
+  </script>
+</body>
+</html>
